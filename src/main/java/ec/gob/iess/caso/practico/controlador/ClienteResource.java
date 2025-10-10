@@ -1,0 +1,136 @@
+package ec.gob.iess.caso.practico.controlador;
+
+import ec.gob.iess.caso.practico.dto.ClienteActualizaDTO;
+import ec.gob.iess.caso.practico.dto.base.ApiResponse;
+import ec.gob.iess.caso.practico.dto.ClienteCreateDTO;
+import ec.gob.iess.caso.practico.dto.ClienteResponseDTO;
+import ec.gob.iess.caso.practico.servicio.ClienteServicio;
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import java.util.List;
+
+@Path("/api/clientes")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class ClienteResource {
+
+    @Inject ClienteServicio servicio;
+
+    /**
+     * <b> Método para buscar listado de clientes registrados.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 09/10/2025 $]
+     * </p>
+     *
+     * @return listado de clientes
+     */
+    @GET
+    @Operation(summary = "Listado clientes")
+    @APIResponse(responseCode = "200",
+            content = @Content(schema = @Schema(implementation = ApiResponseClientes.class)))
+    public ApiResponse<List<ClienteResponseDTO>> listarClientes(){
+        var listado = servicio.listarClientes();
+        return ApiResponse.ok(listado,"Listado de clientes");
+    }
+
+    /**
+     * <b> Método para el registro de un nuevo cliente.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param clienteRequest
+     * @return respuesta registro
+     */
+    @POST
+    public ApiResponse<ClienteResponseDTO> crearCliente(@Valid ClienteCreateDTO clienteRequest){
+        var clienteResponseDTO = servicio.crearCliente(clienteRequest);
+        return ApiResponse.ok(clienteResponseDTO,"Cliente creado");
+    }
+
+    /**
+     * <b> Método para la actualización de un cliente por identificación.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param identificacion
+     * @param requestCliente
+     * @return respuesta cliente
+     */
+    @PUT
+    @Path("/identificacion/{identificacion}")
+    public ApiResponse<ClienteResponseDTO> actualizarPorIdentificacion(
+            @PathParam("identificacion") String identificacion,
+            @Valid ClienteActualizaDTO requestCliente) {
+
+        var dto = servicio.actualizarPorIdentificacion(identificacion, requestCliente);
+        return ApiResponse.ok(dto, "Cliente actualizado correctamente");
+    }
+
+    /**
+     * <b> Método para la eliminación de un cliente por identificación.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param identificacion
+     * @return respuesta cliente
+     */
+    @DELETE
+    @Path("/identificacion/{identificacion}")
+    public ApiResponse<Boolean> eliminarPorIdentificacion(@PathParam("identificacion") String identificacion) {
+        boolean eliminado = servicio.eliminarPorIdentificacion(identificacion);
+        if (eliminado) {
+            return ApiResponse.ok(true, "Cliente eliminado correctamente");
+        } else {
+            return ApiResponse.error("No se pudo eliminar el cliente (no encontrado)");
+        }
+    }
+
+    /**
+     * <b> Método para consultar un cliente por identificación.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param identificacion cliente
+     * @return dto response cliente
+     */
+    @GET @Path("/identificacion/{identificacion}")
+    public ApiResponse<ClienteResponseDTO> obtenerPorIdentificacion(@PathParam("identificacion") String identificacion){
+        return ApiResponse.ok(servicio.obtenerClienteIdentificacion(identificacion), "Detalle de cliente");
+    }
+
+    /**
+     * <b> Método para consultar un cliente por id cliente.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param idCliente cliente
+     * @return dto response cliente
+     */
+    @GET @Path("/{id}")
+    public ApiResponse<ClienteResponseDTO> obtenerClienteId(@PathParam("id") Long idCliente){
+        return ApiResponse.ok(servicio.obtenerClienteId(idCliente), "Información cliente éxito");
+    }
+
+    // Clases puente SOLO para documentar ApiResponse<T> (Swagger no infiere genéricos)
+    @Schema(name = "ApiResponseCliente")
+    static class ApiResponseCliente extends ApiResponse<ClienteResponseDTO> {}
+    @Schema(name = "ApiResponseClientes")
+    static class ApiResponseClientes extends ApiResponse<List<ClienteResponseDTO>> {}
+}

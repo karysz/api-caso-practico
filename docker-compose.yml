@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16
+    container_name: pg-caso_practico
+    ports:
+      - "5433:5432"              # opcional exponerlo 5432:5432
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: caso_practico_dev
+    volumes:
+      - pgdata_caso_practico:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devuser -d caso_practico_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: src/main/docker/Dockerfile.jvm   # generado por Quarkus
+    container_name: api_caso_practico
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    environment:
+      # Perfil dev
+      QUARKUS_PROFILE: dev
+
+      # Datasource apuntando al servicio "db" dentro de la red de compose
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://db:5432/caso_practico_dev
+      QUARKUS_DATASOURCE_USERNAME: devuser
+      QUARKUS_DATASOURCE_PASSWORD: devpass
+
+      # (Opcional) logs y swagger
+      QUARKUS_SWAGGER_UI_ALWAYS_INCLUDE: "true"
+      QUARKUS_HTTP_ACCESS_LOG_ENABLED: "true"
+
+      # (Opcional) naming strategy camelCase -> snake_case si la usas
+      # QUARKUS_HIBERNATE_ORM_PHYSICAL_NAMING_STRATEGY: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+volumes:
+  pgdata_caso_practico:
