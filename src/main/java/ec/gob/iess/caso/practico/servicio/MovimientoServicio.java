@@ -1,7 +1,6 @@
 package ec.gob.iess.caso.practico.servicio;
 
 import ec.gob.iess.caso.practico.dto.*;
-import ec.gob.iess.caso.practico.entidad.ClienteEntidad;
 import ec.gob.iess.caso.practico.entidad.CuentaEntidad;
 import ec.gob.iess.caso.practico.entidad.MovimientoEntidad;
 import ec.gob.iess.caso.practico.excepcion.BusinessException;
@@ -10,10 +9,10 @@ import ec.gob.iess.caso.practico.repositorio.MovimientoRepositorio;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -116,15 +115,26 @@ public class MovimientoServicio {
         }
     }
 
-
-
-    /// //////////////////////////////////dddd
-
-
-    public List<MovimientoEntidad> listar(){ return movimientoRepositorio.listAll(); }
-    public MovimientoEntidad obtener(Long id){ return movimientoRepositorio.findById(id); }
-
-
+    /**
+     * <b> Método para buscar listado de movimientos registrados.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @return listado de movimientos
+     */
+    public List<MovimientoResponseDto> listarMovimientos(){
+        try {
+            return movimientoRepositorio.listarMovimientos()
+                    .stream()
+                    .map(this::mapearDtoMovimiento)
+                    .toList();
+        } catch (Exception e) {
+            log.error("Error al listar movimientos: {}", e.getMessage(), e);
+            throw new RuntimeException("Error inesperado al obtener movimientos", e);
+        }
+    }
 
     /**
      * <b> Método para poblar MovimientoResponseDto.</b>
@@ -156,6 +166,33 @@ public class MovimientoServicio {
         return new MovimientoListadoResponseDto(movimiento.getFecha(), movimiento.getCuenta().getCliente().getNombre(),
                 movimiento.getCuenta().getNumeroCuenta(), movimiento.getCuenta().getTipoCuenta(), movimiento.getCuenta().getSaldoInicial(),
                 movimiento.getCuenta().getEstado(), movimiento.getValor(), movimiento.getSaldo());
+    }
+
+    /**
+     * <b> Método para la eliminación del último movimiento según número de cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param numeroCuenta
+     * @return respuesta eliminación
+     */
+    @Transactional
+    public boolean eliminarUltimoMovimiento(String numeroCuenta) {
+        try {
+
+            CuentaEntidad resultado = cuentaRepositorio.buscarPorCuenta(numeroCuenta)
+                    .orElseThrow(() -> new RuntimeException("No se encuentra información de la cuenta: " + numeroCuenta));
+
+            Optional<MovimientoEntidad> cuentaEliminar = movimientoRepositorio.ultimoPorCuenta(resultado.getId());
+
+            movimientoRepositorio.deleteById(cuentaEliminar.get().getId());
+
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("Error al eliminar movimiento: " + e.getMessage(), e);
+        }
     }
 
 }

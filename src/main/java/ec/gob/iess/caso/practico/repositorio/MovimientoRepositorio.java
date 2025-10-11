@@ -3,9 +3,7 @@ package ec.gob.iess.caso.practico.repositorio;
 import ec.gob.iess.caso.practico.entidad.MovimientoEntidad;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
-
 import java.util.Optional;
-
 import java.time.Instant;
 import java.util.List;
 
@@ -68,16 +66,32 @@ public class MovimientoRepositorio implements PanacheRepository<MovimientoEntida
                 .getResultList();
     }
 
+    /**
+     * <b> Método para buscar listado de movimientos registrados.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @return listado de movimientos
+     */
+    public List<MovimientoEntidad> listarMovimientos() {
+        return listAll();
+    }
 
-
-
-
-
-    // MovimientoRepositorio.java
+    /**
+     * <b> Método para buscar último movimiento por id de la cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param idCuenta
+     * @return movimiento
+     */
     public Optional<MovimientoEntidad> ultimoPorCuenta(Long idCuenta) {
         return find("cuenta.id = ?1 order by fecha desc, id desc", idCuenta)
                 .firstResultOptional();
     }
-
 
 }

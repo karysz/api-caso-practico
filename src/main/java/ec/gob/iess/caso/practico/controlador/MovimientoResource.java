@@ -6,14 +6,16 @@
 package ec.gob.iess.caso.practico.controlador;
 
 import ec.gob.iess.caso.practico.dto.*;
-import ec.gob.iess.caso.practico.entidad.MovimientoEntidad;
 import ec.gob.iess.caso.practico.dto.base.ApiResponse;
 import ec.gob.iess.caso.practico.servicio.MovimientoServicio;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
-
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import java.util.List;
 
 /**
@@ -68,21 +70,47 @@ public class MovimientoResource {
         return ApiResponse.ok(movimientoResponseDTO,"Movimiento registrado");
     }
 
-
-    private static MovimientoResponseDto toDTO(MovimientoEntidad m){ /* mapper mostrado arriba */ return null; }
-
+    /**
+     * <b> Método para buscar listado de movimientos registrados.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @return listado de movimientos
+     */
     @GET
-    public ApiResponse<List<MovimientoResponseDto>> listar(){
-        var lista = movimientoServicio.listar().stream().map(MovimientoResource::toDTO).toList();
-        return ApiResponse.ok(lista,"Listado de movimientos");
+    @Operation(summary = "Listado movimientos")
+    @APIResponse(responseCode = "200",
+            content = @Content(schema = @Schema(implementation = ClienteResource.ApiResponseClientes.class)))
+    public ApiResponse<List<MovimientoResponseDto>> listarMovimientos(){
+        var listado = movimientoServicio.listarMovimientos();
+        return ApiResponse.ok(listado,"Listado de movimientos");
     }
 
-    @GET @Path("/{id}")
-    public ApiResponse<MovimientoResponseDto> obtener(@PathParam("id") Long id){
-        MovimientoEntidad m = movimientoServicio.obtener(id);
-        if(m==null) throw new NotFoundException("Movimiento no encontrado");
-        return ApiResponse.ok(toDTO(m),"Detalle de movimiento");
+    /**
+     * <b> Método para la eliminación del último movimiento según número de cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param numeroCuenta
+     * @return respuesta eliminación
+     */
+    @DELETE
+    @Path("/eliminacion/{numeroCuenta}")
+    public ApiResponse<Boolean> eliminarUltimoMovimiento(@PathParam("numeroCuenta") String numeroCuenta) {
+        boolean eliminado = movimientoServicio.eliminarUltimoMovimiento(numeroCuenta);
+        if (eliminado) {
+            return ApiResponse.ok(true, "Movimiento eliminado correctamente");
+        } else {
+            return ApiResponse.error("No se pudo eliminar el movimiento (no encontrado)");
+        }
     }
+
+
+
 
 
 }
