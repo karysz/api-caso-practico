@@ -30,7 +30,7 @@ import java.math.BigDecimal;
 @Builder
 public class MovimientoCreateDTO {
 
-   @NotNull private Long idCuenta;
+    private String numeroCuenta;
 
     @NotBlank(message = "Tipo movimiento es obligatorio")
     @Pattern(regexp = "DEPOSITO|RETIRO",

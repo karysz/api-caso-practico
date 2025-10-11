@@ -5,15 +5,15 @@
 
 package ec.gob.iess.caso.practico.controlador;
 
+import ec.gob.iess.caso.practico.dto.*;
 import ec.gob.iess.caso.practico.entidad.MovimientoEntidad;
 import ec.gob.iess.caso.practico.dto.base.ApiResponse;
-import ec.gob.iess.caso.practico.dto.MovimientoCreateDTO;
-import ec.gob.iess.caso.practico.dto.MovimientoResponseDto;
 import ec.gob.iess.caso.practico.servicio.MovimientoServicio;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+
 import java.util.List;
 
 /**
@@ -32,28 +32,57 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class MovimientoResource {
-    @Inject MovimientoServicio servicio;
+
+    @Inject
+    MovimientoServicio movimientoServicio;
+
+    /**
+     * <b> Método para buscar listado de clientes registrados.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 09/10/2025 $]
+     * </p>
+     *
+     * @return listado de clientes
+     */
+    @POST
+    @Path("/buscar")
+    public ApiResponse<List<MovimientoListadoResponseDto>> listarMovimientosFecha(@Valid MovimientoConsultaDto req) {
+        var lista = movimientoServicio.listarMovimientosFecha(req);
+        return ApiResponse.ok(lista, "Listado de movimientos");
+    }
+
+    /**
+     * <b> Método para el registro de un nuevo movimiento.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param movimientoRequest
+     * @return respuesta registro
+     */
+    @POST
+    public ApiResponse<MovimientoResponseDto> crearMovimiento(@Valid MovimientoCreateDTO movimientoRequest){
+        var movimientoResponseDTO = movimientoServicio.crearMovimiento(movimientoRequest);
+        return ApiResponse.ok(movimientoResponseDTO,"Movimiento registrado");
+    }
+
 
     private static MovimientoResponseDto toDTO(MovimientoEntidad m){ /* mapper mostrado arriba */ return null; }
 
     @GET
     public ApiResponse<List<MovimientoResponseDto>> listar(){
-        var lista = servicio.listar().stream().map(MovimientoResource::toDTO).toList();
+        var lista = movimientoServicio.listar().stream().map(MovimientoResource::toDTO).toList();
         return ApiResponse.ok(lista,"Listado de movimientos");
     }
 
     @GET @Path("/{id}")
     public ApiResponse<MovimientoResponseDto> obtener(@PathParam("id") Long id){
-        MovimientoEntidad m = servicio.obtener(id);
+        MovimientoEntidad m = movimientoServicio.obtener(id);
         if(m==null) throw new NotFoundException("Movimiento no encontrado");
         return ApiResponse.ok(toDTO(m),"Detalle de movimiento");
     }
 
-    @POST
-    public ApiResponse<MovimientoResponseDto> crear(@Valid MovimientoCreateDTO req){
-        MovimientoEntidad m = servicio.registrar(
-                req.getIdCuenta(), req.getTipoMovimiento().toUpperCase(), req.getValor(),
-                req.getUsuarioCreacion(), req.getIpEquipo());
-        return ApiResponse.ok(toDTO(m),"Movimiento registrado");
-    }
+
 }

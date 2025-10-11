@@ -6,6 +6,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.Optional;
 
+import java.time.Instant;
+import java.util.List;
+
 @ApplicationScoped
 public class MovimientoRepositorio implements PanacheRepository<MovimientoEntidad> {
 
@@ -36,6 +39,36 @@ public class MovimientoRepositorio implements PanacheRepository<MovimientoEntida
     public boolean existePorCuenta(Long idCuenta) {
         return count("cuenta.id = ?1", idCuenta) > 0;
     }
+
+    /**
+     * <b> Método para obtener listado de movimientos por identificación del cliente y fecha desde y hasta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param desde fecha
+     * @param hasta fecha
+     * @param identificacionCliente
+     * @return listado movimientos
+     */
+    public List<MovimientoEntidad> buscarPorFechasYcliente(Instant desde, Instant hasta, String identificacionCliente) {
+        String jpql =
+                "select m from MovimientoEntidad m " +
+                        " join fetch m.cuenta c " +
+                        " join fetch c.cliente cli " +
+                        " where m.fecha between :desde and :hasta " +
+                        "   and cli.identificacion = :identificacion " +
+                        " order by m.fecha desc";
+
+        return getEntityManager().createQuery(jpql, MovimientoEntidad.class)
+                .setParameter("desde", desde)
+                .setParameter("hasta", hasta)
+                .setParameter("identificacion", identificacionCliente)
+                .getResultList();
+    }
+
+
 
 
 

@@ -18,6 +18,6 @@ public class MovimientoResponseDto {
     private String tipoMovimiento;
     private BigDecimal valor;  // (+ depósito, - retiro)
     private BigDecimal saldo;  // saldo resultante
-    private Long idCuenta;
+    private String numeroCuenta;
 
 }
