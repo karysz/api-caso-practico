@@ -1,3 +1,8 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.controlador;
 
 import ec.gob.iess.caso.practico.dto.ClienteActualizaDTO;
@@ -15,12 +20,24 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import java.util.List;
 
+/**
+ * <b> Clase controlador para gestionar las operaciones
+ * relacionadas con los servicios. Expone endpoints REST de interacción -
+ * ClienteServicio. </p>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 10 oct 2025 - 22:46:47 ]
+ *          </p>
+ */
 @Path("/api/clientes")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ClienteResource {
 
-    @Inject ClienteServicio servicio;
+    @Inject ClienteServicio clienteServicio;
 
     /**
      * <b> Método para buscar listado de clientes registrados.</b>
@@ -36,7 +53,7 @@ public class ClienteResource {
     @APIResponse(responseCode = "200",
             content = @Content(schema = @Schema(implementation = ApiResponseClientes.class)))
     public ApiResponse<List<ClienteResponseDTO>> listarClientes(){
-        var listado = servicio.listarClientes();
+        var listado = clienteServicio.listarClientes();
         return ApiResponse.ok(listado,"Listado de clientes");
     }
 
@@ -52,7 +69,7 @@ public class ClienteResource {
      */
     @POST
     public ApiResponse<ClienteResponseDTO> crearCliente(@Valid ClienteCreateDTO clienteRequest){
-        var clienteResponseDTO = servicio.crearCliente(clienteRequest);
+        var clienteResponseDTO = clienteServicio.crearCliente(clienteRequest);
         return ApiResponse.ok(clienteResponseDTO,"Cliente creado");
     }
 
@@ -73,7 +90,7 @@ public class ClienteResource {
             @PathParam("identificacion") String identificacion,
             @Valid ClienteActualizaDTO requestCliente) {
 
-        var dto = servicio.actualizarPorIdentificacion(identificacion, requestCliente);
+        var dto = clienteServicio.actualizarPorIdentificacion(identificacion, requestCliente);
         return ApiResponse.ok(dto, "Cliente actualizado correctamente");
     }
 
@@ -90,7 +107,7 @@ public class ClienteResource {
     @DELETE
     @Path("/identificacion/{identificacion}")
     public ApiResponse<Boolean> eliminarPorIdentificacion(@PathParam("identificacion") String identificacion) {
-        boolean eliminado = servicio.eliminarPorIdentificacion(identificacion);
+        boolean eliminado = clienteServicio.eliminarPorIdentificacion(identificacion);
         if (eliminado) {
             return ApiResponse.ok(true, "Cliente eliminado correctamente");
         } else {
@@ -110,7 +127,7 @@ public class ClienteResource {
      */
     @GET @Path("/identificacion/{identificacion}")
     public ApiResponse<ClienteResponseDTO> obtenerPorIdentificacion(@PathParam("identificacion") String identificacion){
-        return ApiResponse.ok(servicio.obtenerClienteIdentificacion(identificacion), "Detalle de cliente");
+        return ApiResponse.ok(clienteServicio.obtenerClienteIdentificacion(identificacion), "Detalle de cliente");
     }
 
     /**
@@ -125,7 +142,7 @@ public class ClienteResource {
      */
     @GET @Path("/{id}")
     public ApiResponse<ClienteResponseDTO> obtenerClienteId(@PathParam("id") Long idCliente){
-        return ApiResponse.ok(servicio.obtenerClienteId(idCliente), "Información cliente éxito");
+        return ApiResponse.ok(clienteServicio.obtenerClienteId(idCliente), "Información cliente éxito");
     }
 
     // Clases puente SOLO para documentar ApiResponse<T> (Swagger no infiere genéricos)

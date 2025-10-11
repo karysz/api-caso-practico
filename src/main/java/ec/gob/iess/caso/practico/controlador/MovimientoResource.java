@@ -1,3 +1,8 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.controlador;
 
 import ec.gob.iess.caso.practico.entidad.MovimientoEntidad;
@@ -8,9 +13,21 @@ import ec.gob.iess.caso.practico.servicio.MovimientoServicio;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
-        import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 import java.util.List;
 
+/**
+ * <b> Clase controlador para gestionar las operaciones
+ * relacionadas con los servicios. Expone endpoints REST de interacción -
+ * MovimientoServicio. </p>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 10 oct 2025 - 22:46:47 ]
+ *          </p>
+ */
 @Path("/api/movimientos")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

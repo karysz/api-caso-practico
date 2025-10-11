@@ -1,66 +1,132 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.controlador;
 
-import ec.gob.iess.caso.practico.entidad.CuentaEntidad;
+import ec.gob.iess.caso.practico.dto.*;
 import ec.gob.iess.caso.practico.dto.base.ApiResponse;
-import ec.gob.iess.caso.practico.dto.CuentaCreateDTO;
-import ec.gob.iess.caso.practico.dto.CuentaResponseDTO;
 import ec.gob.iess.caso.practico.servicio.CuentaServicio;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import java.util.List;
 
+/**
+ * <b> Clase controlador para gestionar las operaciones
+ * relacionadas con los servicios. Expone endpoints REST de interacción -
+ * CuentaServicio. </p>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 10 oct 2025 - 22:46:47 ]
+ *          </p>
+ */
 @Path("/api/cuentas")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CuentaResource {
-    @Inject CuentaServicio servicio;
 
-    private static CuentaResponseDTO toDTO(CuentaEntidad c){ /* mapper mostrado arriba */ return null; }
+    @Inject
+    CuentaServicio cuentaServicio;
 
+    /**
+     * <b> Método para buscar listado de cuentas registradas.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @return listado de cuentas
+     */
     @GET
-    public ApiResponse<List<CuentaResponseDTO>> listar(){
-        var lista = servicio.listar().stream().map(CuentaResource::toDTO).toList();
-        return ApiResponse.ok(lista,"Listado de cuentas");
+    @Operation(summary = "Listado cuentas")
+    @APIResponse(responseCode = "200",
+            content = @Content(schema = @Schema(implementation = CuentaResource.ApiResponseCuentas.class)))
+    public ApiResponse<List<CuentaResponseDTO>> listarCuentas(){
+        var listado = cuentaServicio.listarCuentas();
+        return ApiResponse.ok(listado,"Listado de cuentas");
     }
 
-    @GET @Path("/{id}")
-    public ApiResponse<CuentaResponseDTO> obtener(@PathParam("id") Long id){
-        CuentaEntidad c = servicio.obtener(id);
-        if(c==null) throw new NotFoundException("Cuenta no encontrada");
-        return ApiResponse.ok(toDTO(c),"Detalle de cuenta");
+    /**
+     * <b> Método para buscar el registro de cuenta por número de cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param numeroCuenta
+     * @return datos de cuenta
+     */
+    @GET @Path("/cuenta/{numeroCuenta}")
+    public ApiResponse<CuentaResponseDTO> buscarPorCuenta(@PathParam("numeroCuenta") String numeroCuenta){
+        return ApiResponse.ok(cuentaServicio.buscarPorCuenta(numeroCuenta), "Detalle de cuenta");
     }
 
+    /**
+     * <b> Método para el registro de una nueva cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param cuentaRequest
+     * @return respuesta registro
+     */
     @POST
-    public ApiResponse<CuentaResponseDTO> crear(@Valid CuentaCreateDTO req){
-        CuentaEntidad c = new CuentaEntidad();
-        c.setNumeroCuenta(req.getNumeroCuenta());
-        c.setTipoCuenta(req.getTipoCuenta().toUpperCase());
-        c.setSaldoInicial(req.getSaldoInicial());
-        c.setEstado(req.getEstado());
-        c.setUsuarioCreacion(req.getUsuarioCreacion());
-        c.setIpEquipo(req.getIpEquipo());
-        c = servicio.crear(c, req.getIdCliente());
-        return ApiResponse.ok(toDTO(c),"Cuenta creada");
+    public ApiResponse<CuentaResponseDTO> crearCuenta(@Valid CuentaCreacionDTO cuentaRequest){
+        var cuentaResponseDTO = cuentaServicio.crearCuenta(cuentaRequest);
+        return ApiResponse.ok(cuentaResponseDTO,"Cuenta creada");
     }
 
-    @PUT @Path("/{id}")
-    public ApiResponse<CuentaResponseDTO> actualizar(@PathParam("id") Long id, @Valid CuentaCreateDTO req){
-        CuentaEntidad nuevo = new CuentaEntidad();
-        nuevo.setNumeroCuenta(req.getNumeroCuenta());
-        nuevo.setTipoCuenta(req.getTipoCuenta());
-        nuevo.setSaldoInicial(req.getSaldoInicial());
-        nuevo.setEstado(req.getEstado());
-        nuevo.setUsuarioCreacion(req.getUsuarioCreacion());
-        nuevo.setIpEquipo(req.getIpEquipo());
-        CuentaEntidad upd = servicio.actualizar(id, nuevo, req.getIdCliente());
-        if(upd==null) throw new NotFoundException("Cuenta no encontrada");
-        return ApiResponse.ok(toDTO(upd),"Cuenta actualizada");
+    /**
+     * <b> Método para la actualización de una cuenta por identificación.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param requestCuenta
+     * @return respuesta cuenta
+     */
+    @PUT
+    public ApiResponse<CuentaResponseDTO> actualizarPorIdentificacion(@Valid CuentaActualizaDTO requestCuenta) {
+
+        var dto = cuentaServicio.actualizarCuenta(requestCuenta);
+        return ApiResponse.ok(dto, "Cuenta actualizada correctamente");
     }
 
-    @DELETE @Path("/{id}")
-    public ApiResponse<Boolean> eliminar(@PathParam("id") Long id){
-        return ApiResponse.ok(servicio.eliminar(id),"Cuenta eliminada");
+    /**
+     * <b> Método para la eliminación de una cuenta por identificación.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param requestCuenta
+     * @return respuesta cuenta
+     */
+    @DELETE
+    public ApiResponse<Boolean> eliminarCuentaIdentificacion(@Valid CuentaEliminaDTO requestCuenta) {
+        boolean eliminado = cuentaServicio.eliminarCuentaIdentificacion(requestCuenta);
+        if (eliminado) {
+            return ApiResponse.ok(true, "Cuenta eliminado correctamente");
+        } else {
+            return ApiResponse.error("No se pudo eliminar la cuenta (no encontrado)");
+        }
     }
+
+    // Clases puente SOLO para documentar ApiResponse<T> (Swagger no infiere genéricos)
+    @Schema(name = "ApiResponseCuenta")
+    static class ApiResponseCuenta extends ApiResponse<CuentaResponseDTO> {}
+    @Schema(name = "ApiResponseCuenta")
+    static class ApiResponseCuentas extends ApiResponse<List<CuentaResponseDTO>> {}
 }

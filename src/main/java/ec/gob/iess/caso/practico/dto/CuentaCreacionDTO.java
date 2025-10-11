@@ -21,32 +21,37 @@ import java.math.BigDecimal;
  *
  * @version Revision: 1.0
  *          <p>
- *          [Author: ksanchez , Date: 10 oct 2025 - 16:47:19 ]
+ *          [Author: ksanchez , Date: 10 oct 2025 - 18:47:19 ]
  *          </p>
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CuentaCreateDTO {
+public class CuentaCreacionDTO {
 
-    @NotBlank private String numeroCuenta;
+    @NotBlank(message = "Número cuenta es obligatorio")
+    private String numeroCuenta;
 
     @NotBlank(message = "Tipo cuenta es obligatorio")
     @Pattern(regexp = "AHORRO|CORRIENTE",
             message = "tipoCuenta debe ser AHORRO o CORRIENTE")
     private String tipoCuenta;
 
-    @NotNull
+    @NotNull(message = "Saldo incial es obligatorio")
     private BigDecimal saldoInicial;
 
-    @Builder.Default @NotNull private Boolean estado = Boolean.TRUE;
+    @Builder.Default
+    @NotNull(message = "Estado es obligatorio")
+    private Boolean estado = Boolean.TRUE;
 
-    @NotNull
-    private Long idCliente;
+    @NotBlank(message = "Identificación es obligatorio")
+    private String identificacionCliente;
 
+    @NotBlank(message = "Usuario es obligatorio")
     private String usuarioCreacion;
 
+    @NotBlank(message = "Ip equipo es obligatorio")
     private String ipEquipo;
 
 }

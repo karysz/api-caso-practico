@@ -66,4 +66,18 @@ public class ClienteRepositorio implements PanacheRepository<ClienteEntidad> {
         return Optional.ofNullable(findById(idCliente));
     }
 
+    /**
+     * <b> Método para buscar la existencia de cliente por identificación.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 10/10/2025 $]
+     * </p>
+     *
+     * @param identificacion
+     * @return existe
+     */
+    public boolean existeIdentificacion(String identificacion) {
+        return count("identificacion = ?1", identificacion) > 0;
+    }
+
 }

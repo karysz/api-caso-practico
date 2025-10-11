@@ -10,6 +10,8 @@ import ec.gob.iess.caso.practico.dto.ClienteCreateDTO;
 import ec.gob.iess.caso.practico.dto.ClienteResponseDTO;
 import ec.gob.iess.caso.practico.entidad.ClienteEntidad;
 import ec.gob.iess.caso.practico.repositorio.ClienteRepositorio;
+import ec.gob.iess.caso.practico.repositorio.CuentaRepositorio;
+import ec.gob.iess.caso.practico.repositorio.MovimientoRepositorio;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -18,6 +20,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.List;
 
+/**
+ *
+ * <b> Clase que representa la lógica del negocio real utilizando repositorio y
+ * devolviendo DTOs cumple con el contrato definido en la interfaz ClienteServicio </p>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 10 oct 2025 - 17:40:12 ]
+ *          </p>
+ */
 @ApplicationScoped
 public class ClienteServicio {
 
@@ -25,6 +39,10 @@ public class ClienteServicio {
 
     @Inject
     ClienteRepositorio clienteRepositorio;
+    @Inject
+    CuentaRepositorio cuentaRepositorio;
+    @Inject
+    MovimientoRepositorio movimientoRepositorio;
 
     /**
      * <b> Método para buscar listado de clientes registrados.</b>
@@ -60,6 +78,10 @@ public class ClienteServicio {
     @Transactional
     public ClienteResponseDTO crearCliente(ClienteCreateDTO clienteRequest) {
         try {
+
+            if (clienteRepositorio.existeIdentificacion(clienteRequest.getIdentificacion())) {
+                throw new RuntimeException("La identificación ya está registrada");
+            }
 
             ClienteEntidad datos = new ClienteEntidad();
             datos.setNombre(clienteRequest.getNombre());
@@ -132,6 +154,17 @@ public class ClienteServicio {
         try {
             ClienteEntidad cliente = clienteRepositorio.buscarPorIndentificacion(identificacion)
                     .orElseThrow(() -> new NotFoundException("Cliente no encontrado con la identificación: " + identificacion));
+            Long idCliente = cliente.getId();
+
+            if (movimientoRepositorio.existePorCliente(idCliente)) {
+                throw new RuntimeException("No se puede eliminar: el cliente tiene movimientos registrados");
+            }
+
+            long totalCuentas = cuentaRepositorio.contarPorClienteId(idCliente);
+            if (totalCuentas > 0) {
+                throw new RuntimeException("No se puede eliminar: el cliente tiene cuentas registradas");
+            }
+
             clienteRepositorio.delete(cliente);
             return true;
         } catch (Exception e) {
