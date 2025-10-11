@@ -109,8 +109,21 @@ public class MovimientoResource {
         }
     }
 
+    /**
+     * <b> Método para la actualización de la IP y fecha creación de la última cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param requestMovimiento
+     * @return respuesta actualización
+     */
+    @PUT
+    public ApiResponse<MovimientoResponseDto> actualizarMovimiento(@Valid MovimientoActualizaDTO requestMovimiento) {
 
-
-
+        var dto = movimientoServicio.actualizarMovimiento(requestMovimiento);
+        return ApiResponse.ok(dto, "Movimiento actualizado correctamente");
+    }
 
 }

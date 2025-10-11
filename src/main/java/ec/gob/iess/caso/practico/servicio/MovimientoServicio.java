@@ -1,3 +1,8 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.servicio;
 
 import ec.gob.iess.caso.practico.dto.*;
@@ -9,7 +14,6 @@ import ec.gob.iess.caso.practico.repositorio.MovimientoRepositorio;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
@@ -185,13 +189,41 @@ public class MovimientoServicio {
             CuentaEntidad resultado = cuentaRepositorio.buscarPorCuenta(numeroCuenta)
                     .orElseThrow(() -> new RuntimeException("No se encuentra información de la cuenta: " + numeroCuenta));
 
-            Optional<MovimientoEntidad> cuentaEliminar = movimientoRepositorio.ultimoPorCuenta(resultado.getId());
+            Optional<MovimientoEntidad> movimientoEliminar = movimientoRepositorio.ultimoPorCuenta(resultado.getId());
 
-            movimientoRepositorio.deleteById(cuentaEliminar.get().getId());
+            movimientoRepositorio.deleteById(movimientoEliminar.get().getId());
 
             return true;
         } catch (Exception e) {
             throw new RuntimeException("Error al eliminar movimiento: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * <b> Método para la actualización de la IP y fecha creación de la última cuenta.</b>
+     *
+     * <p>
+     * [Author: ksanchez $, 11/10/2025 $]
+     * </p>
+     *
+     * @param requestMovimiento
+     * @return respuesta actualización
+     */
+    @Transactional
+    public MovimientoResponseDto actualizarMovimiento(MovimientoActualizaDTO requestMovimiento) {
+        try {
+
+            CuentaEntidad resultado = cuentaRepositorio.buscarPorCuenta(requestMovimiento.getNumeroCuenta())
+                    .orElseThrow(() -> new RuntimeException("No se encuentra información de la cuenta: " + requestMovimiento.getNumeroCuenta()));
+
+            MovimientoEntidad movimiento = movimientoRepositorio.ultimoPorCuenta(resultado.getId()).get();
+
+            movimiento.setIpEquipo(requestMovimiento.getIpEquipo());
+
+            return mapearDtoMovimiento(movimiento);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error al actualizar movimiento: " + e.getMessage(), e);
         }
     }
 
