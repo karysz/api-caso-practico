@@ -28,8 +28,9 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class MovimientoCreateDTO {
+public class MovimientoCreacionDTO {
 
+    @NotBlank(message = "Número cuenta es obligatorio")
     private String numeroCuenta;
 
     @NotBlank(message = "Tipo movimiento es obligatorio")
@@ -40,8 +41,10 @@ public class MovimientoCreateDTO {
     @NotNull @DecimalMin("0.01")
     private BigDecimal valor;
 
+    @NotBlank(message = "Usuario creación es obligatorio")
     private String usuarioCreacion;
 
+    @NotBlank(message = "Ip equipo es obligatorio")
     private String ipEquipo;
 
 }

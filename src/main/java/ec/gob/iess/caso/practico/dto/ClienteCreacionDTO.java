@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ClienteCreateDTO {
+public class ClienteCreacionDTO {
 
     @NotBlank(message = "Nombre es obligatorio")
     private String nombre;
@@ -38,20 +38,24 @@ public class ClienteCreateDTO {
     @NotNull(message = "Edad es obligatorio")
     private Integer edad;
 
-    @NotBlank
+    @NotBlank(message = "Identificación es obligatoria")
     private String identificacion;
 
+    @NotBlank(message = "Dirección es obligatoria")
     private String direccion;
 
+    @NotBlank(message = "Teléfono es obligatoria")
     private String telefono;
 
-    @NotBlank
+    @NotBlank(message = "Contraseña es obligatoria")
     private String contrasena;
 
     @Builder.Default @NotNull  private Boolean estado = Boolean.TRUE;
 
+    @NotBlank(message = "Usuario es obligatoria")
     private String usuarioCreacion;
 
+    @NotBlank(message = "Ip es obligatoria")
     private String ipEquipo;
 
 }

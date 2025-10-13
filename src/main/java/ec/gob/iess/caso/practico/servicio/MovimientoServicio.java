@@ -77,7 +77,7 @@ public class MovimientoServicio {
      * @return respuesta registro
      */
     @Transactional
-    public MovimientoResponseDto crearMovimiento(MovimientoCreateDTO movimientoRequest) {
+    public MovimientoResponseDto crearMovimiento(MovimientoCreacionDTO movimientoRequest) {
         try {
 
             CuentaEntidad resultado = cuentaRepositorio.buscarPorCuenta(movimientoRequest.getNumeroCuenta())

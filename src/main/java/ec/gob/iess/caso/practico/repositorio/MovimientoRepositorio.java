@@ -1,3 +1,8 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.repositorio;
 
 import ec.gob.iess.caso.practico.entidad.MovimientoEntidad;

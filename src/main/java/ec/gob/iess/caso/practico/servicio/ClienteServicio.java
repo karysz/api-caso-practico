@@ -6,7 +6,7 @@
 package ec.gob.iess.caso.practico.servicio;
 
 import ec.gob.iess.caso.practico.dto.ClienteActualizaDTO;
-import ec.gob.iess.caso.practico.dto.ClienteCreateDTO;
+import ec.gob.iess.caso.practico.dto.ClienteCreacionDTO;
 import ec.gob.iess.caso.practico.dto.ClienteResponseDTO;
 import ec.gob.iess.caso.practico.entidad.ClienteEntidad;
 import ec.gob.iess.caso.practico.repositorio.ClienteRepositorio;
@@ -76,7 +76,7 @@ public class ClienteServicio {
      * @return respuesta registro
      */
     @Transactional
-    public ClienteResponseDTO crearCliente(ClienteCreateDTO clienteRequest) {
+    public ClienteResponseDTO crearCliente(ClienteCreacionDTO clienteRequest) {
         try {
 
             if (clienteRepositorio.existeIdentificacion(clienteRequest.getIdentificacion())) {
@@ -114,16 +114,15 @@ public class ClienteServicio {
      * [Author: ksanchez $, 10/10/2025 $]
      * </p>
      *
-     * @param identificacion
      * @param requestCliente
      * @return respuesta cliente
      */
     @Transactional
-    public ClienteResponseDTO actualizarPorIdentificacion(String identificacion, ClienteActualizaDTO requestCliente) {
+    public ClienteResponseDTO actualizarPorIdentificacion(ClienteActualizaDTO requestCliente) {
         try {
 
-            ClienteEntidad cliente = clienteRepositorio.buscarPorIndentificacion(identificacion)
-                    .orElseThrow(() -> new NotFoundException("Cliente no encontrado con la identificación: " + identificacion));
+            ClienteEntidad cliente = clienteRepositorio.buscarPorIndentificacion(requestCliente.getIdentificacion())
+                    .orElseThrow(() -> new NotFoundException("Cliente no encontrado con la identificación: " + requestCliente.getIdentificacion()));
 
             cliente.setDireccion(requestCliente.getDireccion());
             cliente.setTelefono(requestCliente.getTelefono());

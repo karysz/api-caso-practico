@@ -140,6 +140,12 @@ public class CuentaServicio {
             CuentaEntidad cuenta = cuentaRepositorio.encontrarCuentaIdentificacion(requestCuenta.getNumeroCuenta(), requestCuenta.getIdentificacionCliente())
                     .orElseThrow(() -> new NotFoundException("Cuenta de cliente no encontrado con la identificación: " + requestCuenta.getIdentificacionCliente()));
 
+            Long idCuenta = cuenta.getId();
+
+            if (movimientoRepositorio.existePorCuenta(idCuenta)) {
+                throw new RuntimeException("No se puede actualizar: la cuenta tiene movimientos registrados");
+            }
+
             cuenta.setSaldoInicial(requestCuenta.getSaldoInicial());
             cuenta.setEstado(requestCuenta.getEstado());
             cuenta.setUsuarioCreacion(requestCuenta.getUsuarioCreacion());
@@ -194,7 +200,7 @@ public class CuentaServicio {
     private CuentaResponseDTO mapearDtoCuenta(CuentaEntidad cuenta) {
         return new CuentaResponseDTO(cuenta.getId(),
                 cuenta.getNumeroCuenta(), cuenta.getTipoCuenta(),
-                cuenta.getEstado(), cuenta.getCliente().getIdentificacion());
+                cuenta.getEstado(), cuenta.getCliente().getIdentificacion(), cuenta.getSaldoInicial());
     }
 
 }

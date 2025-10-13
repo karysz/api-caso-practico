@@ -7,7 +7,7 @@ package ec.gob.iess.caso.practico.controlador;
 
 import ec.gob.iess.caso.practico.dto.ClienteActualizaDTO;
 import ec.gob.iess.caso.practico.dto.base.ApiResponse;
-import ec.gob.iess.caso.practico.dto.ClienteCreateDTO;
+import ec.gob.iess.caso.practico.dto.ClienteCreacionDTO;
 import ec.gob.iess.caso.practico.dto.ClienteResponseDTO;
 import ec.gob.iess.caso.practico.servicio.ClienteServicio;
 import jakarta.inject.Inject;
@@ -16,7 +16,9 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import java.util.List;
 
@@ -57,6 +59,32 @@ public class ClienteResource {
         return ApiResponse.ok(listado,"Listado de clientes");
     }
 
+    @Operation(summary = "Crear cliente")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = ClienteCreacionDTO.class),
+                    examples = {
+                            @ExampleObject(
+                                    name = "Ejemplo creación",
+                                    value = """
+        {
+          "nombre": "Karina",
+          "genero": "F",
+          "edad": 31,
+          "identificacion": "1726816497",
+          "direccion": "Chillogallo",
+          "telefono": "0952415285",
+          "contrasena": "pruebas123",
+          "estado": true,
+          "usuarioCreacion": "1726816497",
+          "ipEquipo": "192.168.12.94"
+        }
+        """
+                            )
+                    }
+            )
+    )
     /**
      * <b> Método para el registro de un nuevo cliente.</b>
      *
@@ -68,11 +96,32 @@ public class ClienteResource {
      * @return respuesta registro
      */
     @POST
-    public ApiResponse<ClienteResponseDTO> crearCliente(@Valid ClienteCreateDTO clienteRequest){
+    public ApiResponse<ClienteResponseDTO> crearCliente(@Valid ClienteCreacionDTO clienteRequest){
         var clienteResponseDTO = clienteServicio.crearCliente(clienteRequest);
         return ApiResponse.ok(clienteResponseDTO,"Cliente creado");
     }
 
+    @Operation(summary = "Actualizar por identificación")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = ClienteActualizaDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Actualización",
+                            value = """
+      {
+        "identificacion": "1711122233",
+        "direccion": "Chillogallo Sur",
+        "telefono": "0999999999",
+        "contrasena": "nuevaClave123",
+        "estado": true,
+        "usuarioCreacion": "1711122233",
+        "ipEquipo": "192.168.12.95"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para la actualización de un cliente por identificación.</b>
      *
@@ -85,15 +134,29 @@ public class ClienteResource {
      * @return respuesta cliente
      */
     @PUT
-    @Path("/identificacion/{identificacion}")
+    @Path("/actualiza")
     public ApiResponse<ClienteResponseDTO> actualizarPorIdentificacion(
-            @PathParam("identificacion") String identificacion,
             @Valid ClienteActualizaDTO requestCliente) {
 
-        var dto = clienteServicio.actualizarPorIdentificacion(identificacion, requestCliente);
+        var dto = clienteServicio.actualizarPorIdentificacion(requestCliente);
         return ApiResponse.ok(dto, "Cliente actualizado correctamente");
     }
 
+    @Operation(summary = "Eliminar por identificación")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = ClienteActualizaDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Eliminación",
+                            value = """
+      {
+        "identificacion": "1719988776"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para la eliminación de un cliente por identificación.</b>
      *
@@ -105,7 +168,7 @@ public class ClienteResource {
      * @return respuesta cliente
      */
     @DELETE
-    @Path("/identificacion/{identificacion}")
+    @Path("/elimina/{identificacion}")
     public ApiResponse<Boolean> eliminarPorIdentificacion(@PathParam("identificacion") String identificacion) {
         boolean eliminado = clienteServicio.eliminarPorIdentificacion(identificacion);
         if (eliminado) {
@@ -125,7 +188,7 @@ public class ClienteResource {
      * @param identificacion cliente
      * @return dto response cliente
      */
-    @GET @Path("/identificacion/{identificacion}")
+    @GET @Path("/datos/{identificacion}")
     public ApiResponse<ClienteResponseDTO> obtenerPorIdentificacion(@PathParam("identificacion") String identificacion){
         return ApiResponse.ok(clienteServicio.obtenerClienteIdentificacion(identificacion), "Detalle de cliente");
     }

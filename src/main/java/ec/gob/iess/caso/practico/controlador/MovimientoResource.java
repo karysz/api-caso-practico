@@ -14,7 +14,9 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import java.util.List;
 
@@ -38,14 +40,32 @@ public class MovimientoResource {
     @Inject
     MovimientoServicio movimientoServicio;
 
+    @Operation(summary = "Listado movimientos cliente")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = MovimientoConsultaDto.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Listado movimientos",
+                            value = """
+      {
+        "desde": "2025-10-01",
+        "hasta": "2025-10-15",
+        "identificacionCliente": "1723456789"
+      }
+      """
+                    )
+            )
+    )
     /**
-     * <b> Método para buscar listado de clientes registrados.</b>
+     * <b> Método para buscar listado de movimientos registrados de una identificación
+     * de cliente.</b>
      *
      * <p>
      * [Author: ksanchez $, 09/10/2025 $]
      * </p>
      *
-     * @return listado de clientes
+     * @return listado de movimientos cliente
      */
     @POST
     @Path("/buscar")
@@ -54,6 +74,25 @@ public class MovimientoResource {
         return ApiResponse.ok(lista, "Listado de movimientos");
     }
 
+    @Operation(summary = "Creación movimiento")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = MovimientoCreacionDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Creación movimiento",
+                            value = """
+      {
+        "numeroCuenta": "478758",
+        "tipoMovimiento": "RETIRO",
+        "valor": "150",
+        "usuarioCreacion": "1723456789",
+        "ipEquipo": "192.168.12.94"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para el registro de un nuevo movimiento.</b>
      *
@@ -65,7 +104,7 @@ public class MovimientoResource {
      * @return respuesta registro
      */
     @POST
-    public ApiResponse<MovimientoResponseDto> crearMovimiento(@Valid MovimientoCreateDTO movimientoRequest){
+    public ApiResponse<MovimientoResponseDto> crearMovimiento(@Valid MovimientoCreacionDTO movimientoRequest){
         var movimientoResponseDTO = movimientoServicio.crearMovimiento(movimientoRequest);
         return ApiResponse.ok(movimientoResponseDTO,"Movimiento registrado");
     }
@@ -109,6 +148,22 @@ public class MovimientoResource {
         }
     }
 
+    @Operation(summary = "Actualización movimiento")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = MovimientoActualizaDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Actualización movimiento",
+                            value = """
+      {
+        "numeroCuenta": "478758",
+        "ipEquipo": "192.168.10.10"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para la actualización de la IP y fecha creación de la última cuenta.</b>
      *

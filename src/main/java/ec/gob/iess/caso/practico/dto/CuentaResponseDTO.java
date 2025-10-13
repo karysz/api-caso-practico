@@ -10,6 +10,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 /**
  * <b> DTO que representa los parámetros necesarios para procesar Response
  * cuenta </p>
@@ -32,5 +34,6 @@ public class CuentaResponseDTO {
     private String tipoCuenta;
     private Boolean estado;
     private String identificacionCliente;
+    private BigDecimal saldoInicial;
 
 }

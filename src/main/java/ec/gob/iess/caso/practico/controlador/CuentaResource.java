@@ -14,7 +14,9 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import java.util.List;
 
@@ -66,11 +68,32 @@ public class CuentaResource {
      * @param numeroCuenta
      * @return datos de cuenta
      */
-    @GET @Path("/cuenta/{numeroCuenta}")
+    @GET @Path("/datos/{numeroCuenta}")
     public ApiResponse<CuentaResponseDTO> buscarPorCuenta(@PathParam("numeroCuenta") String numeroCuenta){
         return ApiResponse.ok(cuentaServicio.buscarPorCuenta(numeroCuenta), "Detalle de cuenta");
     }
 
+    @Operation(summary = "Crear cuenta")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = CuentaCreacionDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Creación Cuenta",
+                            value = """
+      {
+        "numeroCuenta": "1548526666",
+        "tipoCuenta": "AHORRO",
+        "saldoInicial": "5000",
+        "estado": true,
+        "identificacionCliente": "1723456789",
+        "usuarioCreacion": "1723456789",
+        "ipEquipo": "192.168.12.94"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para el registro de una nueva cuenta.</b>
      *
@@ -87,6 +110,26 @@ public class CuentaResource {
         return ApiResponse.ok(cuentaResponseDTO,"Cuenta creada");
     }
 
+    @Operation(summary = "Actualizar cuenta")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = CuentaActualizaDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Actualización Cuenta",
+                            value = """
+      {
+        "identificacionCliente": "1723456789",
+        "numeroCuenta": "478758",
+        "saldoInicial": "6200",
+        "estado": "true",
+        "usuarioCreacion": "1723456789",
+        "ipEquipo": "192.168.12.94"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para la actualización de una cuenta por identificación.</b>
      *
@@ -104,6 +147,22 @@ public class CuentaResource {
         return ApiResponse.ok(dto, "Cuenta actualizada correctamente");
     }
 
+    @Operation(summary = "Eliminar cuenta")
+    @RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = CuentaEliminaDTO.class),
+                    examples = @ExampleObject(
+                            name = "Ejemplo Eliminación Cuenta",
+                            value = """
+      {
+        "identificacionCliente": "1723456789",
+        "numeroCuenta": "1548526666"
+      }
+      """
+                    )
+            )
+    )
     /**
      * <b> Método para la eliminación de una cuenta por identificación.</b>
      *
