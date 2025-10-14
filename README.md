@@ -1,18 +1,29 @@
 # api-caso-practico
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+Utiliza Quarkus, maven 3.9.11, jdk21, PotsgreSQL.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 
-## Running the application in dev mode
+## Despliegue aplicación Docker:
+```shell script
+./mvnw clean package
+docker compose up -d --build
+docker compose ps
+```
+> **_Link Swagger Docker:_**  Link de acceso a swagger con docker: <http://localhost:8081/q/swagger-ui/>.
 
-You can run your application in dev mode that enables live coding using:
+## Eliminar contenedor Docker:
+```shell script
+docker compose down -v
+```
+
+## Correr aplicación en modo desarrollo dev
 
 ```shell script
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+> **_NOTE:_**  Quarkus interfaz de desarrollo, disponible solo en modo de desarrollo en: <http://localhost:8080/q/dev/>.
 
 ## Packaging and running the application
 
