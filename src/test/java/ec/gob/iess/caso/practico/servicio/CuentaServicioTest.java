@@ -1,3 +1,8 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.servicio;
 
 import ec.gob.iess.caso.practico.dto.CuentaEliminaDTO;
@@ -14,6 +19,16 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * <b> Clase pruebas unitarias cuenta a nivel de métodos.</b>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 14 oct 2025 - 09:40:47 ]
+ *          </p>
+ */
 @ExtendWith(MockitoExtension.class)
 class CuentaServicioTest {
 

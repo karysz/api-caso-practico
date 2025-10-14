@@ -1,3 +1,8 @@
+/**
+ * Copyright 2025 INSTITUTO ECUATORIANO DE SEGURIDAD SOCIAL - ECUADOR.
+ * Todos los derechos reservados.
+ */
+
 package ec.gob.iess.caso.practico.servicio;
 
 import ec.gob.iess.caso.practico.dto.MovimientoConsultaDto;
@@ -18,6 +23,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * <b> Clase pruebas unitarias movimiento a nivel de métodos.</b>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 14 oct 2025 - 09:40:47 ]
+ *          </p>
+ */
 @ExtendWith(MockitoExtension.class)
 class MovimientoServicioTest {
 
@@ -62,11 +77,11 @@ class MovimientoServicioTest {
         // Assert
         assertEquals(1, out.size());
         var dto = out.get(0);
-        assertEquals("Jose Lema", dto.getCliente());
+        assertEquals("Jose Lema", dto.getNombreCliente());
         assertEquals("478758", dto.getNumeroCuenta());
-        assertEquals("AHORRO", dto.getTipo());
+        assertEquals("AHORRO", dto.getTipoCuenta());
         assertEquals(new BigDecimal("2000.00"), dto.getSaldoInicial());
-        assertEquals(Boolean.TRUE, dto.getEstado());
+        assertEquals(Boolean.TRUE, dto.getEstadoCuenta());
         assertEquals(new BigDecimal("100.00"), dto.getMovimiento());
         assertEquals(new BigDecimal("2100.00"), dto.getSaldoDisponible());
 

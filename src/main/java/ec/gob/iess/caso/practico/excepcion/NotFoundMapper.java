@@ -12,6 +12,18 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * <b> Clase responsable de capturar y manejar las excepciones generadas
+ *  cuando un recurso solicitado no existe o la URL no coincide con ningún endpoint registrado,
+ *  retornando una respuesta estandarizada del ApiResponse con código HTTP 404.</b>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 14 oct 2025 - 09:40:47 ]
+ *          </p>
+ */
 @Provider
 @Produces(MediaType.APPLICATION_JSON)
 public class NotFoundMapper implements ExceptionMapper<jakarta.ws.rs.NotFoundException> {

@@ -13,8 +13,14 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
 /**
- * Manejador global para errores de violación de unicidad (PostgreSQL SQLState 23505).
- * Devuelve 409 CONFLICT con un mensaje legible en lugar de 500.
+ * <b> Clase responsable de Manejador errores SQL de duplicidad (PostgreSQL).</b>
+ *
+ * @author ksanchez
+ *
+ * @version Revision: 1.0
+ *          <p>
+ *          [Author: ksanchez , Date: 14 oct 2025 - 09:40:47 ]
+ *          </p>
  */
 @Provider
 @Produces(MediaType.APPLICATION_JSON)
