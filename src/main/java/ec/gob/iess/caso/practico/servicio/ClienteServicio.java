@@ -9,6 +9,7 @@ import ec.gob.iess.caso.practico.dto.ClienteActualizaDTO;
 import ec.gob.iess.caso.practico.dto.ClienteCreacionDTO;
 import ec.gob.iess.caso.practico.dto.ClienteResponseDTO;
 import ec.gob.iess.caso.practico.entidad.ClienteEntidad;
+import ec.gob.iess.caso.practico.excepcion.BusinessException;
 import ec.gob.iess.caso.practico.repositorio.ClienteRepositorio;
 import ec.gob.iess.caso.practico.repositorio.CuentaRepositorio;
 import ec.gob.iess.caso.practico.repositorio.MovimientoRepositorio;
@@ -80,7 +81,7 @@ public class ClienteServicio {
         try {
 
             if (clienteRepositorio.existeIdentificacion(clienteRequest.getIdentificacion())) {
-                throw new RuntimeException("La identificación ya está registrada");
+                throw new BusinessException("La identificación ya está registrada",409);
             }
 
             ClienteEntidad datos = new ClienteEntidad();
@@ -99,8 +100,8 @@ public class ClienteServicio {
 
             return mapearDtoCliente(datos);
 
-        } catch (jakarta.persistence.PersistenceException e) {
-            throw new RuntimeException("Error al guardar cliente: " + e.getMessage(), e);
+        } catch (BusinessException be) {
+            throw be;
         } catch (Exception e) {
             log.error("Error al registrar cliente: {}", e.getMessage(), e);
             throw new RuntimeException("Error inesperado al crear cliente: ", e);

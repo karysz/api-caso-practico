@@ -8,6 +8,7 @@ package ec.gob.iess.caso.practico.servicio;
 import ec.gob.iess.caso.practico.dto.*;
 import ec.gob.iess.caso.practico.entidad.ClienteEntidad;
 import ec.gob.iess.caso.practico.entidad.CuentaEntidad;
+import ec.gob.iess.caso.practico.excepcion.BusinessException;
 import ec.gob.iess.caso.practico.repositorio.CuentaRepositorio;
 import ec.gob.iess.caso.practico.repositorio.ClienteRepositorio;
 import ec.gob.iess.caso.practico.repositorio.MovimientoRepositorio;
@@ -96,7 +97,7 @@ public class CuentaServicio {
         try {
 
             if (cuentaRepositorio.existeNumeroCuenta(cuentaRequest.getNumeroCuenta())) {
-                throw new RuntimeException("El número de cuenta ya está registrada");
+                throw new BusinessException("El número de cuenta ya está registrada",409);
             }
 
             CuentaEntidad datos = new CuentaEntidad();
@@ -105,7 +106,7 @@ public class CuentaServicio {
             datos.setSaldoInicial(cuentaRequest.getSaldoInicial());
             datos.setEstado(cuentaRequest.getEstado());
             ClienteEntidad resultado = clienteRepositorio.buscarPorIndentificacion(cuentaRequest.getIdentificacionCliente())
-                    .orElseThrow(() -> new RuntimeException("No se encuentra información del cliente."));
+                    .orElseThrow(() -> new BusinessException("No se encuentra información del cliente.",409));
             datos.setCliente(resultado);
             datos.setUsuarioCreacion(cuentaRequest.getUsuarioCreacion());
             datos.setIpEquipo(cuentaRequest.getIpEquipo());
@@ -114,8 +115,8 @@ public class CuentaServicio {
 
             return mapearDtoCuenta(datos);
 
-        } catch (jakarta.persistence.PersistenceException e) {
-            throw new RuntimeException("Error al guardar cuenta: " + e.getMessage(), e);
+        } catch (BusinessException be) {
+            throw be;
         } catch (Exception e) {
             log.error("Error al registrar cuenta: {}", e.getMessage(), e);
             throw new RuntimeException("Error inesperado al crear cuenta: ", e);

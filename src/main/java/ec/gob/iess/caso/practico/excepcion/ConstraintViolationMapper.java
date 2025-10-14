@@ -5,23 +5,27 @@
 
 package ec.gob.iess.caso.practico.excepcion;
 
-import ec.gob.iess.caso.practico.dto.base.ValidationErrorResponse;
+import ec.gob.iess.caso.practico.dto.base.ApiResponse;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
-import java.util.stream.Collectors;
-
 @Provider
-public class ConstraintViolationMapper implements ExceptionMapper<ConstraintViolationException> {
+@Produces(MediaType.APPLICATION_JSON)
+public class ConstraintViolationMapper implements ExceptionMapper<jakarta.validation.ConstraintViolationException> {
     @Override
     public Response toResponse(ConstraintViolationException ex) {
-        var errores = ex.getConstraintViolations().stream()
-                .collect(Collectors.toMap(v -> v.getPropertyPath().toString(), v -> v.getMessage()));
-
+        // Puedes armar un mensaje legible
+        String msg = ex.getConstraintViolations().stream()
+                .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+                .sorted()
+                .collect(java.util.stream.Collectors.joining("; "));
         return Response.status(Response.Status.BAD_REQUEST)
-                .entity(ValidationErrorResponse.of(errores, "Validación fallida"))
+                .entity(ApiResponse.error(msg))
                 .build();
     }
 }
+

@@ -6,17 +6,19 @@
 package ec.gob.iess.caso.practico.excepcion;
 
 import ec.gob.iess.caso.practico.dto.base.ApiResponse;
-import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
 @Provider
-public class NotFoundMapper implements ExceptionMapper<NotFoundException> {
+@Produces(MediaType.APPLICATION_JSON)
+public class NotFoundMapper implements ExceptionMapper<jakarta.ws.rs.NotFoundException> {
     @Override
-    public Response toResponse(NotFoundException ex) {
+    public Response toResponse(jakarta.ws.rs.NotFoundException ex) {
         return Response.status(Response.Status.NOT_FOUND)
-                .entity(ApiResponse.error(ex.getMessage()))
+                .entity(ApiResponse.error("Recurso no encontrado"))
                 .build();
     }
 }

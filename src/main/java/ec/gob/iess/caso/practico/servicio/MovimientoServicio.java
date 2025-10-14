@@ -81,7 +81,7 @@ public class MovimientoServicio {
         try {
 
             CuentaEntidad resultado = cuentaRepositorio.buscarPorCuenta(movimientoRequest.getNumeroCuenta())
-                    .orElseThrow(() -> new RuntimeException("No se encuentra información de la cuenta."));
+                    .orElseThrow(() -> new BusinessException("No se encuentra información de la cuenta.",409));
 
             BigDecimal saldoAnterior = resultado.getSaldoInicial();
 
@@ -96,7 +96,7 @@ public class MovimientoServicio {
 
             if ("RETIRO".equalsIgnoreCase(movimientoRequest.getTipoMovimiento())
                     && saldoAnterior.compareTo(movimientoRequest.getValor()) < 0) {
-                throw new BusinessException("Saldo no disponible");
+                throw new BusinessException("Saldo no disponible",409);
             }
 
             BigDecimal saldoResultante = saldoAnterior.add(valorMovimiento );
@@ -111,8 +111,8 @@ public class MovimientoServicio {
             movimientoRepositorio.persist(m);
             return mapearDtoMovimiento(m);
 
-        } catch (jakarta.persistence.PersistenceException e) {
-            throw new RuntimeException("Error al guardar movimiento: " + e.getMessage(), e);
+        } catch (BusinessException be) {
+            throw be;
         } catch (Exception e) {
             log.error("Error al registrar cliente: {}", e.getMessage(), e);
             throw new RuntimeException("Error inesperado al crear movimiento: ", e);

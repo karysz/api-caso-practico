@@ -6,6 +6,7 @@
 package ec.gob.iess.caso.practico.excepcion;
 
 import ec.gob.iess.caso.practico.dto.base.ApiResponse;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -16,26 +17,24 @@ import jakarta.ws.rs.ext.Provider;
  * Devuelve 409 CONFLICT con un mensaje legible en lugar de 500.
  */
 @Provider
-public class PsqlUniqueViolationMapper implements ExceptionMapper<Throwable> {
-
+@Produces(MediaType.APPLICATION_JSON)
+public class PsqlUniqueViolationMapper implements ExceptionMapper<jakarta.persistence.PersistenceException> {
     @Override
-    public Response toResponse(Throwable ex) {
-        // Busca si la cadena de errores contiene el código SQLState 23505
-        Throwable cause = ex;
-        while (cause != null) {
-            if (cause.getMessage() != null && cause.getMessage().contains("23505")) {
-                return Response.status(Response.Status.CONFLICT)
-                        .type(MediaType.APPLICATION_JSON)
-                        .entity(ApiResponse.error("Registro duplicado o ya existente"))
-                        .build();
-            }
-            cause = cause.getCause();
-        }
+    public Response toResponse(jakarta.persistence.PersistenceException ex) {
+        Throwable root = ex.getCause();
+        while (root != null && root.getCause() != null) root = root.getCause();
 
-        // Si no es 23505, lo maneja el mapper genérico
-        return Response.serverError()
-                .type(MediaType.APPLICATION_JSON)
-                .entity(ApiResponse.error("Error inesperado: " + ex.getMessage()))
-                .build();
+        String msg = "Error de base de datos";
+        // PostgreSQL duplicate key
+        if (root instanceof org.postgresql.util.PSQLException psqle &&
+                "23505".equals(psqle.getSQLState())) {
+            msg = "Registro duplicado: " + psqle.getServerErrorMessage().getDetail(); // opcional
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(ApiResponse.error(msg))
+                    .build();
+        }
+        // Deja pasar para que lo maneje RuntimeExceptionMapper
+        throw ex;
     }
 }
+
